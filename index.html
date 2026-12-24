@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OT Report</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#00695c"><meta name="apple-mobile-web-app-title" content="OT Report">
+<style>
+body{font-family:Arial,sans-serif;margin:0;background:#f2f4f7;color:#111}
+main{max-width:480px;margin:auto;padding:14px}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px}
+h1{font-size:22px;text-align:center}h2{font-size:18px;margin:0 0 8px;color:#00695c}
+label{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0}
+input{font-size:18px;padding:10px;border-radius:8px;border:1px solid #bbb;box-sizing:border-box}
+input[type=number]{width:90px;text-align:center}
+button{width:100%;font-size:18px;padding:14px;border:0;border-radius:8px;color:#fff;background:#1b7f3b;font-weight:bold;margin-bottom:8px}
+#copy{background:#00695c}#new{background:#777}
+pre{white-space:pre-wrap;font-family:inherit;margin:0}
+</style></head><body><main>
+<h1>Performed Cases Report</h1>
+<div class="card"><label>Date<input type="date" id="date"></label><label><b>Total planned cases</b><b id="total">0</b></label></div>
+<div id="spec"></div>
+<div class="card"><h2>Cases scheduled for</h2><label>Date<input type="date" id="sdate"></label>
+<label>Ortho<input type="number" min="0" inputmode="numeric" id="s0"></label>
+<label>Plastic<input type="number" min="0" inputmode="numeric" id="s1"></label>
+<label>Other<input type="number" min="0" inputmode="numeric" id="s2"></label>
+<label><b>Total cases</b><b id="stotal">0</b></label></div>
+<div class="card"><h2>Preview</h2><pre id="pre"></pre></div>
+<button id="share">Send to WhatsApp</button><button id="copy">Copy text</button><button id="new">New report (clear)</button>
+</main>
+<script>
+var KEY="otReport",F=["Planned","Done","Cancelled","Add","Emergency","Elective"],S=["Ortho","Plastic","Other speciality"];
+function $(i){return document.getElementById(i)}
+S.forEach(function(name,i){var h='<div class="card"><h2>'+name+'</h2>';
+if(i===2)h+='<label>Specify<input type="text" id="other"></label>';
+F.forEach(function(f,j){h+='<label>'+f+'<input type="number" min="0" inputmode="numeric" id="v'+i+j+'"></label>'});
+$("spec").insertAdjacentHTML("beforeend",h+'</div>')});
+var inputs=Array.prototype.slice.call(document.querySelectorAll("input"));
+function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function show(d){return d?d.split("-").reverse().join("/"):""}
+function n(id){return Math.max(0,parseInt($(id).value,10)||0)}
+function report(){var other=$("other").value.trim(),total=n("v00")+n("v10")+n("v20"),st=n("s0")+n("s1")+n("s2");
+var t="*Performed cases report*\n*Date*: "+show($("date").value)+"\n\n*Total planned cases "+total+"*\n";
+S.forEach(function(name,i){t+="\n*"+(i===2&&other?"Other speciality ("+other+")":name)+"*\n";F.forEach(function(f,j){t+=f+" "+n("v"+i+j)+"\n"})});
+t+="\n_Cases scheduled for "+show($("sdate").value)+"_ : Cases "+st+"\n*"+n("s0")+" Ortho*\n*"+n("s1")+" Plastic*\n*"+n("s2")+" Other*";
+$("total").textContent=total;$("stotal").textContent=st;return t}
+function update(){$("pre").textContent=report();var d={};inputs.forEach(function(e){d[e.id]=e.value});try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function reset(){inputs.forEach(function(e){e.value=e.type==="date"?today():""});update()}
+var saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(saved){inputs.forEach(function(e){e.value=saved[e.id]||""});update()}else reset();
+document.addEventListener("input",update);
+$("share").onclick=function(){var t=report();function wa(){location.href="https://wa.me/?text="+encodeURIComponent(t)}
+if(navigator.share)navigator.share({text:t}).catch(function(e){if(e.name!=="AbortError")wa()});else wa()};
+$("copy").onclick=function(){var b=this;if(!navigator.clipboard){alert("Press and hold the preview to copy it");return}
+navigator.clipboard.writeText(report()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy text"},1500)},function(){alert("Press and hold the preview to copy it")})};
+$("new").onclick=function(){if(confirm("Clear this report?"))reset()};
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js");
+</script></body></html>
