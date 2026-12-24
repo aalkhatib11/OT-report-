@@ -1,6 +1,6 @@
 {
- "name": "OT Report",
- "short_name": "OT Report",
+ "name": "MSF Operation Theatre Nasser Hospital",
+ "short_name": "MSF OT Nasser",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

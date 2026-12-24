@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OT Report</title>
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#00695c"><meta name="apple-mobile-web-app-title" content="OT Report">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MSF Operation Theatre Nasser Hospital</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#00695c"><meta name="apple-mobile-web-app-title" content="MSF OT Nasser">
 <style>
 body{font-family:Arial,sans-serif;margin:0;background:#f2f4f7;color:#111}
 main{max-width:480px;margin:auto;padding:14px}
@@ -13,7 +13,8 @@ button{width:100%;font-size:18px;padding:14px;border:0;border-radius:8px;color:#
 #copy{background:#00695c}#new{background:#777}
 pre{white-space:pre-wrap;font-family:inherit;margin:0}
 </style></head><body><main>
-<h1>Performed Cases Report</h1>
+<h1>MSF Operation Theatre<br>Nasser Hospital</h1>
+<p style="text-align:center;margin:0 0 12px">Performed Cases Report</p>
 <div class="card"><label>Date<input type="date" id="date"></label><label><b>Total planned cases</b><b id="total">0</b></label></div>
 <div id="spec"></div>
 <div class="card"><h2>Cases scheduled for</h2><label>Date<input type="date" id="sdate"></label>
@@ -23,6 +24,7 @@ pre{white-space:pre-wrap;font-family:inherit;margin:0}
 <label><b>Total cases</b><b id="stotal">0</b></label></div>
 <div class="card"><h2>Preview</h2><pre id="pre"></pre></div>
 <button id="share">Send to WhatsApp</button><button id="copy">Copy text</button><button id="new">New report (clear)</button>
+<p style="text-align:center;color:#666;font-size:14px">Developed by Ahmed Alkhatib<br>MSF Nurse Specialist Supervisor</p>
 </main>
 <script>
 var KEY="otReport",F=["Planned","Done","Cancelled","Add","Emergency","Elective"],S=["Ortho","Plastic","Other speciality"];
