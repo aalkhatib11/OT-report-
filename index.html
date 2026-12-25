@@ -31,7 +31,7 @@ var KEY="otReport",F=["Planned","Done","Cancelled","Add","Emergency","Elective"]
 function $(i){return document.getElementById(i)}
 S.forEach(function(name,i){var h='<div class="card"><h2>'+name+'</h2>';
 if(i===2)h+='<label>Specify<input type="text" id="other"></label>';
-F.forEach(function(f,j){h+='<label>'+f+'<input type="number" min="0" inputmode="numeric" id="v'+i+j+'"'+(j===1?' readonly tabindex="-1"':'')+'></label>'});
+[0,2,3,4,5,1].forEach(function(j){var f=F[j];h+='<label>'+f+'<input type="number" min="0" inputmode="numeric" id="v'+i+j+'"'+(j===1?' readonly tabindex="-1"':'')+'></label>'});
 $("spec").insertAdjacentHTML("beforeend",h+'</div>')});
 var inputs=Array.prototype.slice.call(document.querySelectorAll("input"));
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -43,7 +43,7 @@ $("tdone").value=all?sum:"";
 var d=$("date").value;if(d){var t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+1);$("sdate").value=t.toISOString().slice(0,10)}else $("sdate").value=""}
 function report(){calc();var other=$("other").value.trim(),total=$("total").value.trim(),st=n("s0")+n("s1")+n("s2");
 var t="*Performed cases report*\n*Date*: "+show($("date").value)+"\n\n*Total planned cases "+total+"*\n*Total done cases "+$("tdone").value+"*\n";
-S.forEach(function(name,i){t+="\n*"+(i===2&&other?"Other speciality ("+other+")":name)+"*\n";F.forEach(function(f,j){t+=f+" "+(j===1?$("v"+i+j).value:n("v"+i+j))+"\n"})});
+S.forEach(function(name,i){t+="\n*"+(i===2&&other?"Other speciality ("+other+")":name)+"*\n";[0,2,3,4,5,1].forEach(function(j){var f=F[j];t+=f+" "+(j===1?$("v"+i+j).value:n("v"+i+j))+"\n"})});
 t+="\n_Cases scheduled for "+show($("sdate").value)+"_ : Cases "+st+"\n*"+n("s0")+" Ortho*\n*"+n("s1")+" Plastic*\n*"+n("s2")+" Other*";
 $("stotal").textContent=st;return t}
 function complete(){calc();var miss=inputs.filter(function(e){return !e.readOnly&&!e.value.trim()});
