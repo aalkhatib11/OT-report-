@@ -10,14 +10,14 @@ label{display:flex;justify-content:space-between;align-items:center;gap:8px;marg
 input{font-size:18px;padding:10px;border-radius:8px;border:1px solid #bbb;box-sizing:border-box}
 input[type=number]{width:90px;text-align:center}
 button{width:100%;font-size:18px;padding:14px;border:0;border-radius:8px;color:#fff;background:#1b7f3b;font-weight:bold;margin-bottom:8px}
-#copy{background:#00695c}#new{background:#777}input.miss{border:2px solid #c62828;background:#ffebee}
+#copy{background:#00695c}#new{background:#777}input[readonly]{background:#e9ecef;color:#333;pointer-events:none}input.miss{border:2px solid #c62828;background:#ffebee}
 pre{white-space:pre-wrap;font-family:inherit;margin:0}
 </style></head><body><main>
 <h1>MSF Operation Theatre<br>Nasser Hospital</h1>
 <p style="text-align:center;margin:0 0 12px">Performed Cases Report</p>
-<div class="card"><label>Date<input type="date" id="date"></label><label><b>Total planned cases</b><input type="number" min="0" inputmode="numeric" id="total"></label></div>
+<div class="card"><label>Date<input type="date" id="date"></label><label><b>Total planned cases</b><input type="number" min="0" inputmode="numeric" id="total"></label><label><b>Total done cases</b><input type="number" id="tdone" readonly tabindex="-1"></label></div>
 <div id="spec"></div>
-<div class="card"><h2>Cases scheduled for</h2><label>Date<input type="date" id="sdate"></label>
+<div class="card"><h2>Cases scheduled for</h2><label>Date<input type="date" id="sdate" readonly tabindex="-1"></label>
 <label>Ortho<input type="number" min="0" inputmode="numeric" id="s0"></label>
 <label>Plastic<input type="number" min="0" inputmode="numeric" id="s1"></label>
 <label>Other<input type="number" min="0" inputmode="numeric" id="s2"></label>
@@ -31,20 +31,25 @@ var KEY="otReport",F=["Planned","Done","Cancelled","Add","Emergency","Elective"]
 function $(i){return document.getElementById(i)}
 S.forEach(function(name,i){var h='<div class="card"><h2>'+name+'</h2>';
 if(i===2)h+='<label>Specify<input type="text" id="other"></label>';
-F.forEach(function(f,j){h+='<label>'+f+'<input type="number" min="0" inputmode="numeric" id="v'+i+j+'"></label>'});
+F.forEach(function(f,j){h+='<label>'+f+'<input type="number" min="0" inputmode="numeric" id="v'+i+j+'"'+(j===1?' readonly tabindex="-1"':'')+'></label>'});
 $("spec").insertAdjacentHTML("beforeend",h+'</div>')});
 var inputs=Array.prototype.slice.call(document.querySelectorAll("input"));
 function today(){var d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function show(d){return d?d.split("-").reverse().join("/"):""}
 function n(id){return Math.max(0,parseInt($(id).value,10)||0)}
-function report(){var other=$("other").value.trim(),total=$("total").value.trim(),st=n("s0")+n("s1")+n("s2");
-var t="*Performed cases report*\n*Date*: "+show($("date").value)+"\n\n*Total planned cases "+total+"*\n";
-S.forEach(function(name,i){t+="\n*"+(i===2&&other?"Other speciality ("+other+")":name)+"*\n";F.forEach(function(f,j){t+=f+" "+n("v"+i+j)+"\n"})});
+function calc(){var sum=0,all=true;S.forEach(function(x,i){var ok=["0","2","3"].every(function(j){return $("v"+i+j).value.trim()!==""}),done=n("v"+i+"0")+(parseInt($("v"+i+"3").value,10)||0)-n("v"+i+"2");
+$("v"+i+"1").value=ok?done:"";if(ok)sum+=done;else all=false});
+$("tdone").value=all?sum:"";
+var d=$("date").value;if(d){var t=new Date(d+"T00:00:00Z");t.setUTCDate(t.getUTCDate()+1);$("sdate").value=t.toISOString().slice(0,10)}else $("sdate").value=""}
+function report(){calc();var other=$("other").value.trim(),total=$("total").value.trim(),st=n("s0")+n("s1")+n("s2");
+var t="*Performed cases report*\n*Date*: "+show($("date").value)+"\n\n*Total planned cases "+total+"*\n*Total done cases "+$("tdone").value+"*\n";
+S.forEach(function(name,i){t+="\n*"+(i===2&&other?"Other speciality ("+other+")":name)+"*\n";F.forEach(function(f,j){t+=f+" "+(j===1?$("v"+i+j).value:n("v"+i+j))+"\n"})});
 t+="\n_Cases scheduled for "+show($("sdate").value)+"_ : Cases "+st+"\n*"+n("s0")+" Ortho*\n*"+n("s1")+" Plastic*\n*"+n("s2")+" Other*";
 $("stotal").textContent=st;return t}
-function complete(){var miss=inputs.filter(function(e){return !e.value.trim()});
+function complete(){calc();var miss=inputs.filter(function(e){return !e.readOnly&&!e.value.trim()});
 miss.forEach(function(e){e.classList.add("miss")});
-if(!miss.length)return true;
+if(!miss.length){var bad=S.filter(function(x,i){return Number($("v"+i+"1").value)<0});
+if(!bad.length)return true;alert("Cancelled is more than Planned + Add in: "+bad.join(", ")+". Please check.");return false}
 alert("Please fill all fields. "+miss.length+" missing (marked in red). Type 0 if there are none.");miss[0].scrollIntoView({block:"center"});miss[0].focus();return false}
 function update(){inputs.forEach(function(e){if(e.value.trim())e.classList.remove("miss")});$("pre").textContent=report();var d={};inputs.forEach(function(e){d[e.id]=e.value});try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 function reset(){inputs.forEach(function(e){e.classList.remove("miss");e.value=e.type==="date"?today():""});update()}
